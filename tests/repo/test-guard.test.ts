@@ -1,7 +1,7 @@
 /**
  * .github/scripts/test-guard.mjs is what keeps a run that only looks green
  * (too few tests collected, a suite that skipped itself, a Go file a build
- * constraint left out, a Python module that stopped being collected) from passing, in CI and in the pre-push hook alike,
+ * constraint left out, a Python module that stopped being collected) from passing, in CI,
  * from the one floors file .github/test-floors.json.
  */
 import { spawnSync } from "node:child_process";
@@ -110,7 +110,7 @@ describe("test-guard", () => {
     expect(result.out).toContain("is not a JUnit XML report");
   });
 
-  it("is what CI and the hook run, with the floors of this checkout for both hosts", () => {
+  it("is what CI runs, with the floors of this checkout for both hosts, and the pre-push hook runs no suite", () => {
     const floors = JSON.parse(readFileSync(join(repo, ".github", "test-floors.json"), "utf8")) as Record<string, Record<string, { min_passed: number }>>;
     for (const suite of ["vitest", "go", "playwright"]) {
       for (const host of ["linux", "win32"]) expect(floors[suite]?.[host]?.min_passed, `${suite} ${host}`).toBeGreaterThan(0);
@@ -121,8 +121,9 @@ describe("test-guard", () => {
     const workflow = readFileSync(join(repo, ".github", "workflows", "tests.yml"), "utf8");
     for (const suite of ["vitest", "postgres", "whatsapp", "go", "pytest", "playwright"]) expect(workflow).toMatch(new RegExp(`test-guard\\.mjs \\S+ --suite ${suite}\\b`));
     const hook = readFileSync(join(repo, ".githooks", "pre-push"), "utf8");
-    expect(hook).toContain("npm run typecheck");
-    expect(hook).toContain("node .github/scripts/test-guard.mjs tmp/vitest-report.json --suite vitest");
-    expect(hook).toContain("node .github/scripts/test-guard.mjs tmp/go-test.json --suite go");
+    expect(hook).not.toContain("npm run typecheck");
+    expect(hook).not.toContain("vitest");
+    expect(hook).not.toContain("go test");
+    expect(hook).not.toContain("test-guard.mjs");
   });
 });

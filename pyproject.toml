@@ -1,7 +1,7 @@
 # Configuration only: nothing in this repository is a Python package. The
-# pre-push hook and CI run the English and claims gates of the pinned
-# invisible-core (.github/gates-requirements.txt), and those gates read their
-# settings from this file.
+# pre-push hook runs only the guards of the pinned invisible-core
+# (.github/gates-requirements.txt): names, internal information and identity.
+# CI runs the English and claims gates. Both read their settings from this file.
 
 # Which gates `.githooks/pre-push` hands over to invisible_core.hooks. The
 # pre-push keeps only the guards of publication: the name scan and the

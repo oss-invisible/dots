@@ -19,7 +19,7 @@ Everything is in [the guide's development section](docs/guide.md#development-and
 npm ci
 npm run typecheck
 npm test
-git config core.hooksPath .githooks   # the pre-push gate: typecheck, vitest, go test, prose checks
+git config core.hooksPath .githooks   # the pre-push gate: names, internal information and identity; the suites run on GitHub
 ```
 
 The engine (`invisible_engine_dots/`, `pytest`, Linux only) and dot-agentd (`guest/dot-agentd/`, `go test ./...`)

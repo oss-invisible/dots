@@ -760,10 +760,10 @@ engine, and Docker for the smokes.
 npm ci
 npm run typecheck
 npm test                                   # vitest over the TypeScript workspace and tests/repo
-git config core.hooksPath .githooks        # the pre-push gate: typecheck, vitest, go test, prose checks
+git config core.hooksPath .githooks        # the pre-push gate: names, internal information and identity; the suites run on GitHub
 ```
 
-The pre-push gate's prose checks need Python with the pinned invisible-core. The
+The pre-push gate needs Python with the pinned invisible-core. The
 hook looks for it in `tmp/gates-venv` first:
 `python -m venv tmp/gates-venv`, then
 `tmp/gates-venv/bin/python -m pip install -r .github/gates-requirements.txt`

@@ -30,8 +30,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # The floors each host must reach live in .github/test-floors.json,
-        # which the pre-push hook reads too.
+        # The floors each host must reach live in .github/test-floors.json.
         os: [ubuntu-latest, windows-latest]
     steps:
       - uses: actions/checkout@v4

@@ -262,7 +262,7 @@ CODE2=$(api -o /tmp/bid-2.json -w '%{http_code}' -X POST -H 'content-type: appli
 ID2=$(jq -r .id /tmp/bid-2.json)
 check "POST /browser-identities with a proxy answers 201 and says only that the identity has one: no proxy, no user, no host" "[ '$CODE2' = 201 ] && jq -e '.hasProxy == true and (has(\"proxy\") | not)' /tmp/bid-2.json >/dev/null && ! grep -qE '$PROXY_USER|127.0.0.1' /tmp/bid-2.json"
 check "the model launches it: the real server opens a browser behind the proxy" "tool_turn 40 browser_identity_launch '{\"identity_id\":\"$ID2\"}' && launched_times $ID2 1"
-check "the launch's egress lookup (the browser's timezone) went through the proxy, with its credentials" "grep -qE '^CONNECT (api.ipify.org|icanhazip.com|checkip.amazonaws.com):443' /tmp/proxy.log"
+check "the launch's egress lookup (the browser's timezone) went through the proxy, with its credentials" "grep -qE '^CONNECT (api.ipify.org|ipv4.icanhazip.com|checkip.amazonaws.com):443' /tmp/proxy.log"
 check "the browser behind the proxy works: the model opens a page of the container" "tool_turn 41 browser_navigate '{\"identity_id\":\"$ID2\",\"url\":\"$PAGES/index.html\"}' && tool_ok browser_navigate '$ID2: $PAGES/index.html'"
 MCP_PID2=$(mcp_pid_of "$ID2")
 environ_of() { su -s /bin/bash dot -c "tr '\\0' '\\n' < /proc/$1/environ"; } # pid

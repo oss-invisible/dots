@@ -17,10 +17,10 @@ bin/
 *.img
 
 # Scratch output of local checks, and the virtual environment the pre-push
-# hook creates there for the English and claims gates
+# hook creates there for the shared policy
 /tmp/
 
-# vitest's JSON report, as CI and the pre-push hook write it
+# vitest's JSON report, as CI writes it
 vitest-report.json
 
 # The benchmark's tasks: tests/bench/run.sh writes them with author.py and author_long.py before every run

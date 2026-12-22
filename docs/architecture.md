@@ -1051,9 +1051,13 @@ ignores anything else.
   `ENV.CORE_AUTOFIX`). The browser therefore runs
   on the Dot's desktop and shows up in its screenshots.
 - A launch also connects out, which no setting here turns off: to the
-  address-echo services of the library (`api.ipify.org`, `icanhazip.com`,
-  `checkip.amazonaws.com`, from the VM's egress, or through the identity's proxy
-  when it has one) to learn the exit address for the timezone and locale; to the library's launch counter
+  address-echo services of the library (`api.ipify.org`, `ipv4.icanhazip.com`,
+  `checkip.amazonaws.com`, and `api6.ipify.org` and `ipv6.icanhazip.com` for
+  IPv6, from the VM's egress, or through the identity's proxy when it has one;
+  through a proxy also Cloudflare's trace page by address, `1.1.1.1`, `1.0.0.1`,
+  `162.159.36.1` and two IPv6 ones, which tells a proxy that takes addresses
+  from one that takes names only) to learn the exit address for the timezone
+  and locale; to the library's launch counter
   (a download of a file of `oss-invisible/firefox_antidetect_patch`'s releases,
   switched off only by a preference the MCP server gives no way to pass); and
   it probes the exit's capabilities and caches the answer in

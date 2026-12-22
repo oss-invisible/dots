@@ -1,17 +1,16 @@
 #!/bin/sh
-# Pre-push gate. Two halves:
+# Pre-push gate: the shared policy only, `invisible_core.hooks` from the pinned
+# invisible-core (.github/gates-requirements.txt). It scans for forbidden names,
+# scans for internal information and checks the commit identity, as declared in
+# pyproject.toml under [tool.invisible.hooks]. That pyproject is configuration
+# only; nothing here is a Python package.
 #
-# 1. This repository's own suites, which the shared policy knows nothing
-#    about: the typecheck and vitest over the TypeScript workspace, and go
-#    test over dot-agentd, each counted against .github/test-floors.json.
-# 2. The shared policy, `invisible_core.hooks` from the pinned invisible-core
-#    (.github/gates-requirements.txt): English, identity and the other checks
-#    declared in pyproject.toml under [tool.invisible.hooks]. That pyproject
-#    is configuration only; nothing here is a Python package.
-#
-# CI alone runs the rest of tests.yml: the engine's pytest (Linux only, see
-# invisible_engine_dots), the PostgreSQL half of the pg suites, the web
-# client's Playwright tests, the two smokes and the claims gate.
+# No suite runs here. The type check and the tests of the TypeScript workspace
+# and of dot-agentd, counted against the floors in .github/test-floors.json,
+# run on GitHub only (tests.yml), together with the rest of that workflow: the
+# engine's pytest (Linux only, see invisible_engine_dots), the PostgreSQL half
+# of the pg suites, the web client's Playwright tests, the two smokes and the
+# claims gate.
 #
 # Install once with:
 #   git config core.hooksPath .githooks
@@ -30,83 +29,6 @@ refuse() {
     done
     exit 1
 }
-
-# git runs a hook with GIT_DIR, GIT_INDEX_FILE and friends pointing at this
-# repository. A test that creates its own scratch repository would then
-# address this one instead. Each suite runs in a subshell without them, and
-# with stdin from /dev/null, because stdin is the list of refs being pushed
-# and belongs to the policy in step 2.
-without_git_env() {
-    (
-        for name in $(env | sed -n 's/^\(GIT_[A-Za-z0-9_]*\)=.*/\1/p'); do
-            unset "$name"
-        done
-        "$@"
-    ) </dev/null
-}
-
-# 1a. The TypeScript workspace. node_modules must exist: installing is a
-# decision for the person, not something a hook does behind their back.
-if ! command -v npm >/dev/null 2>&1; then
-    refuse "REFUSED - npm is not on PATH, so the TypeScript suites cannot run." \
-           "Install Node 24 and run 'npm ci' once, then push again."
-fi
-if [ ! -d node_modules ]; then
-    refuse "REFUSED - node_modules is missing. Run 'npm ci' once, then push again."
-fi
-# The same three gates as CI's node job: types first (vitest strips them, so
-# a type error passes every test), then vitest with its report, then the
-# guard that counts what ran against .github/test-floors.json, because a run
-# that collected too few tests or skipped some still exits 0.
-mkdir -p tmp
-echo "[pre-push] npm run typecheck"
-without_git_env npm run typecheck
-status=$?
-if [ "$status" -ne 0 ]; then
-    refuse "REFUSED - npm run typecheck exited with $status. Nothing is pushed past a type error."
-fi
-echo "[pre-push] vitest"
-without_git_env npx vitest run --reporter=default --reporter=json --outputFile=tmp/vitest-report.json
-status=$?
-if [ "$status" -ne 0 ]; then
-    refuse "REFUSED - vitest exited with $status. Nothing is pushed past a red suite."
-fi
-without_git_env node .github/scripts/test-guard.mjs tmp/vitest-report.json --suite vitest
-status=$?
-if [ "$status" -ne 0 ]; then
-    refuse "REFUSED - the vitest run did not reach this host's floor in .github/test-floors.json (see above)."
-fi
-
-# 1b. dot-agentd. Without Go its tests cannot run here, and a push that no
-# one tested is refused rather than waved through on the strength of CI.
-if ! command -v go >/dev/null 2>&1; then
-    refuse "REFUSED - go is not on PATH, so the dot-agentd tests cannot run." \
-           "Install Go (1.25 or newer, see guest/dot-agentd/go.mod) and push again."
-fi
-# The same checks, in the same order, as the go job in tests.yml: a file gofmt
-# would rewrite, or code go vet rejects, is refused here instead of in CI.
-echo "[pre-push] gofmt and go vet (guest/dot-agentd)"
-unformatted=$(cd guest/dot-agentd && gofmt -l .)
-if [ -n "$unformatted" ]; then
-    refuse "REFUSED - gofmt would rewrite these dot-agentd files:" "$unformatted" \
-           "Run gofmt -w on them and push again."
-fi
-(cd guest/dot-agentd && without_git_env go vet ./... && without_git_env env GOOS=windows go vet ./...)
-status=$?
-if [ "$status" -ne 0 ]; then
-    refuse "REFUSED - go vet exited with $status. Nothing is pushed past a vet error."
-fi
-echo "[pre-push] go test ./... (guest/dot-agentd)"
-(cd guest/dot-agentd && without_git_env go test -json -count=1 ./... > ../../tmp/go-test.json)
-status=$?
-if [ "$status" -ne 0 ]; then
-    refuse "REFUSED - go test exited with $status (its events are in tmp/go-test.json). Nothing is pushed past a red suite."
-fi
-without_git_env node .github/scripts/test-guard.mjs tmp/go-test.json --suite go
-status=$?
-if [ "$status" -ne 0 ]; then
-    refuse "REFUSED - the go test run did not reach this host's floor in .github/test-floors.json (see above)."
-fi
 
 # 2. The shared policy. The interpreter is, in order: INVISIBLE_GATE_PYTHON,
 # the virtual environment under tmp/ that the command below creates, then a

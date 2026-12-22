@@ -642,10 +642,13 @@ it, and to whom:
   [invisible-playwright-mcp's privacy policy](https://github.com/oss-invisible/playwright_mcp#privacy-policy)
   says each browser launch fetches a one-line counter file from a GitHub
   release, carrying no identifier.
-- **Address-echo services** (`api.ipify.org`, `icanhazip.com`,
-  `checkip.amazonaws.com`) are asked by the browser library at each launch for
-  the public address the browser exits from, to set the time zone and locale,
-  and it keeps its GeoIP database current from its GitHub release.
+- **Address-echo services** (`api.ipify.org`, `ipv4.icanhazip.com`,
+  `checkip.amazonaws.com`, and `api6.ipify.org` and `ipv6.icanhazip.com` for
+  IPv6; through a proxy also Cloudflare, at `1.1.1.1`, `1.0.0.1`,
+  `162.159.36.1` and two IPv6 addresses) are asked by the browser library at
+  each launch for the public address the browser exits from, to set the time
+  zone and locale, and it keeps its GeoIP database current from its GitHub
+  release.
 - **The web UI** loads nothing from other sites: its pages, scripts and styles
   come from the server on your PC, its fonts (Geist) included. A link you
   press (to @BotFather, to an OpenRouter page) opens that site.
@@ -760,10 +763,10 @@ engine, and Docker for the smokes.
 npm ci
 npm run typecheck
 npm test                                   # vitest over the TypeScript workspace and tests/repo
-git config core.hooksPath .githooks        # the pre-push gate: typecheck, vitest, go test, prose checks
+git config core.hooksPath .githooks        # the pre-push gate: names, internal information and identity; the suites run on GitHub
 ```
 
-The pre-push gate's prose checks need Python with the pinned invisible-core. The
+The pre-push gate needs Python with the pinned invisible-core. The
 hook looks for it in `tmp/gates-venv` first:
 `python -m venv tmp/gates-venv`, then
 `tmp/gates-venv/bin/python -m pip install -r .github/gates-requirements.txt`

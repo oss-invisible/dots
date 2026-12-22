@@ -1,17 +1,21 @@
 # Configuration only: nothing in this repository is a Python package. The
-# pre-push hook and CI run the English and claims gates of the pinned
-# invisible-core (.github/gates-requirements.txt), and those gates read their
-# settings from this file.
+# pre-push hook runs only the guards of the pinned invisible-core
+# (.github/gates-requirements.txt): names, internal information and identity.
+# CI runs the English and claims gates. Both read their settings from this file.
 
 # Which gates `.githooks/pre-push` hands over to invisible_core.hooks. The
-# suites of this repository (vitest and go test) run in the hook itself before
-# that, so the core's pytest gate is off; `pin` is off because nothing here
-# pins invisible-core in a package manifest, and there are no release tags
-# because nothing is published to an index.
+# pre-push keeps only the guards of publication: the name scan and the
+# disclosure scan (always on, not configurable) and the identity check. Every
+# other check runs on GitHub, so it is off here:
+#   pytest       -> tests.yml, job `engine` (nothing in this repository is
+#                   a package; the core's pytest gate stays off)
+#   pin          -> nothing here pins invisible-core in a package manifest
+#   english      -> tests.yml, job `english` (python -m invisible_core.english)
+#   release_tags -> nothing is published to an index, so there are no tags
 [tool.invisible.hooks]
 pytest = false
 pin = false
-english = true
+english = false
 identity = true
 release_tags = []
 

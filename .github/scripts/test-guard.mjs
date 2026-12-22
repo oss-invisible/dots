@@ -17,8 +17,8 @@
 // --suite   the entry of the floors file to apply: vitest, postgres, whatsapp,
 //           go, pytest or playwright.
 // --floors  default .github/test-floors.json. The entry is chosen by the
-//           host this runs on (linux, win32), so CI and the pre-push hook
-//           read the same numbers from the same file.
+//           host this runs on (linux, win32), so every CI job
+//           reads its numbers from the same file.
 //
 // A floor entry: min_passed, allow_skipped (a regex over a skipped test's
 // full name, "" for none), and require ({ regex: n }: at least n passed

@@ -120,6 +120,13 @@ describe("test-guard", () => {
     expect(floors.pytest?.linux?.min_passed).toBeGreaterThan(0);
     const workflow = readFileSync(join(repo, ".github", "workflows", "tests.yml"), "utf8");
     for (const suite of ["vitest", "postgres", "whatsapp", "go", "pytest", "playwright"]) expect(workflow).toMatch(new RegExp(`test-guard\\.mjs \\S+ --suite ${suite}\\b`));
+    // The type check, vitest and go test used to run in the hook too, on a Windows host: CI runs them on both.
+    const job = (name: string) => new RegExp(`^  ${name}:\\n((?:(?:    .*)?\\n)+)`, "m").exec(workflow)?.[1] ?? "";
+    for (const name of ["node", "go"]) expect(job(name), name).toContain("os: [ubuntu-latest, windows-latest]\n");
+    expect(job("node")).toContain("      - run: npm run typecheck\n");
+    expect(job("node")).toContain("test-guard.mjs vitest-report.json --suite vitest");
+    expect(job("go")).toContain("      - run: go test -json -count=1 ./... > go-test.json\n");
+    expect(job("go")).toContain("test-guard.mjs go-test.json --suite go");
     const hook = readFileSync(join(repo, ".githooks", "pre-push"), "utf8");
     expect(hook).not.toContain("npm run typecheck");
     expect(hook).not.toContain("vitest");

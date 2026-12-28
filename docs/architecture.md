@@ -283,9 +283,9 @@ QEMU on the same disk would corrupt it.
   newest `invisible-playwright` it accepts and the `invisible-core` that one
   names (`guest/image-builder/src/browser-release.ts`). The three versions are
   part of the inputs digest, so a new release is a new image, and the image's
-  manifest records the ones installed; the scheduled run of
-  `.github/workflows/golden-image.yml` publishes that image without any change
-  to this repository. The builder installs them with
+  manifest records the ones installed; a run of
+  `.github/workflows/golden-image.yml`, started by hand after the release,
+  publishes that image without any change to this repository. The builder installs them with
   `uv pip install --only-binary :all:`, so no package's build script runs, and
   refuses an environment that holds another browser (the names in
   `guest/image-builder/builder/other-browsers.txt`). The apt packages come from the Ubuntu archive as it

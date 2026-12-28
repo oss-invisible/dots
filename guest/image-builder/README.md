@@ -73,8 +73,9 @@ image's SHA-256; `invisible-dots doctor` checks an image against it with
 The browser is never pinned. `src/browser-release.ts` asks PyPI for the newest
 `invisible-playwright-mcp`, the newest `invisible-playwright` it accepts and the
 `invisible-core` that one names; the three go into the inputs digest, `pins.env` and the
-manifest, so a new release is a new image, and the scheduled run of
-`.github/workflows/golden-image.yml` publishes it. The engine does not assume a
+manifest, so a new release is a new image, and a run of
+`.github/workflows/golden-image.yml`, started by hand after the release,
+publishes it. The engine does not assume a
 version: at start it reads the tools and instructions of the server its Dot has
 (`invisible_engine_dots/nanobot/dots/server_interface.py`), so a Dot on an older
 golden image keeps working with every new runtime disk.

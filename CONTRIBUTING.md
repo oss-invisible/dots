@@ -34,7 +34,9 @@ have their own suites; [docs/architecture.md](docs/architecture.md) explains eve
    `scheduler: a task the claim skipped is claimed when the row is free`.
 4. Update the README or `docs/` when what a person sees changes. The README promises nothing it cannot
    support, and CI checks it.
-5. Every check must be green before merge.
+5. In a workflow, name every action by its full commit sha with the version in a comment, run on a standard
+   GitHub runner and never on a date: `tests/repo/workflows.test.ts` holds all three.
+6. Every check must be green before merge.
 
 ## License
 

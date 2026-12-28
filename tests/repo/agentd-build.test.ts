@@ -49,7 +49,8 @@ describe("the one build of dot-agentd", () => {
     const content = text(path);
     for (const image of content.match(/golang:[\w.-]+/g) ?? []) expect(image, path).toBe(`golang:${toolchain}`);
     // setup-go takes the toolchain line from go.mod (v6 reads `toolchain`, v5 read only the `go` line).
-    for (const use of content.match(/actions\/setup-go@\S+/g) ?? []) expect(use, path).toBe("actions/setup-go@v6");
+    for (const use of content.match(/actions\/setup-go@\S+.*/g) ?? [])
+      expect(use, path).toBe("actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0");
     for (const pin of content.match(/go-version(-file)?:.*/g) ?? []) expect(pin, path).toBe("go-version-file: guest/dot-agentd/go.mod");
   });
 });

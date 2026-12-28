@@ -76,7 +76,7 @@ describe("the engine smoke", () => {
     const workflow = read(join(repo, ".github/workflows/tests.yml"));
     const smokeJob = job(workflow, "smoke");
     expect(smokeJob).toContain("runs-on: ubuntu-latest");
-    expect(smokeJob).toContain("uses: actions/checkout@v4");
+    expect(smokeJob).toMatch(/uses: actions\/checkout@[0-9a-f]{40} # v4\./);
     expect(smokeJob).toMatch(/run: bash guest\/image-builder\/test\/smoke\/run\.sh\s*$/m);
 
     const gate = job(workflow, "gate");
@@ -95,7 +95,7 @@ describe("the engine smoke", () => {
     const workflow = read(join(repo, ".github/workflows/tests.yml"));
     const browserJob = job(workflow, "browser-smoke");
     expect(browserJob).toContain("runs-on: ubuntu-latest");
-    expect(browserJob).toContain("uses: actions/checkout@v4");
+    expect(browserJob).toMatch(/uses: actions\/checkout@[0-9a-f]{40} # v4\./);
     expect(browserJob).toMatch(/run: bash guest\/image-builder\/test\/smoke\/run\.sh --suite browser\s*$/m);
     expect(/needs: \[([^\]]*)\]/.exec(job(workflow, "gate"))![1]).toContain("browser-smoke");
 
